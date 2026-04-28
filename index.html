@@ -3,665 +3,1903 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>자동차 비교표</title>
+  <title>자동차 비교 대시보드</title>
   <style>
-    :root{
-      --bg:#f4f6f8;
-      --panel:#ffffff;
-      --panel-soft:#f9fbfc;
-      --line:#dbe3ea;
-      --text:#14202b;
-      --muted:#617181;
-      --accent:#1263db;
-      --accent-soft:#e8f0ff;
-      --good:#0b7a55;
-      --good-soft:#e8f7f1;
-      --warn:#8b5a12;
-      --warn-soft:#fff4df;
-      --shadow:0 10px 28px rgba(20,32,43,.08);
-      --radius-lg:22px;
-      --radius-md:16px;
-      --radius-sm:12px;
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f9fafb;
+      --line: #d9e0e7;
+      --line-strong: #b8c2cc;
+      --text: #17202a;
+      --muted: #627181;
+      --blue: #1f5fbf;
+      --blue-soft: #eaf2ff;
+      --green: #13745a;
+      --green-soft: #e8f6ef;
+      --amber: #94620f;
+      --amber-soft: #fff3d8;
+      --red: #b4413c;
+      --red-soft: #fff0ef;
+      --shadow: 0 12px 28px rgba(22, 31, 44, 0.08);
+      --radius: 8px;
     }
-    *{box-sizing:border-box}
-    body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:linear-gradient(180deg,#eef4fb 0,#f4f6f8 140px,#f4f6f8 100%);color:var(--text)}
-    .shell{max-width:1440px;margin:0 auto;padding:24px}
-    .hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:28px}
-    .eyebrow{display:inline-flex;padding:8px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800}
-    .action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-    .btn-primary,.btn-secondary,.btn-close,.viewer-tab{
-      border:0;cursor:pointer;font-weight:800;font-family:inherit
+
+    * {
+      box-sizing: border-box;
     }
-    .btn-primary{padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;box-shadow:var(--shadow)}
-    .btn-secondary{padding:10px 14px;border-radius:10px;background:#fff;color:var(--accent);border:1px solid #cfe0ff}
-    h1,h2,h3,p{margin:0}
-    h1{margin-top:14px;font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-.03em}
-    .hero p{margin-top:12px;color:var(--muted);line-height:1.7;max-width:72ch}
-    .hero-grid{display:grid;grid-template-columns:1.4fr .9fr;gap:18px}
-    .hero-notes{display:grid;gap:12px}
-    .note{background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius-md);padding:16px}
-    .note strong{display:block;font-size:13px}
-    .note span{display:block;margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}
-    .quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
-    .quick-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px;box-shadow:var(--shadow)}
-    .quick-card.preview-card{position:relative}
-    .quick-card .label{font-size:12px;color:var(--muted);font-weight:800}
-    .quick-card .value{display:block;margin-top:8px;font-size:24px;font-weight:900;line-height:1.2}
-    .quick-card .desc{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.6}
-    .hover-preview{position:absolute;left:18px;top:calc(100% + 10px);width:240px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(20,32,43,.18);padding:10px;display:none;z-index:20}
-    .quick-card.preview-card:hover .hover-preview,.quick-card.preview-card:focus-within .hover-preview{display:block}
-    .hover-preview img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:10px;background:#eef2f6}
-    .hover-preview span{display:block;margin-top:8px;color:var(--muted);font-size:12px;line-height:1.5}
-    .section{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:22px}
-    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:14px}
-    .section-head p{color:var(--muted);font-size:13px;line-height:1.6;margin-top:6px}
-    .chip-row{display:flex;gap:8px;flex-wrap:wrap}
-    .chip{padding:8px 12px;border-radius:999px;background:var(--panel-soft);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted)}
-    .matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:18px}
-    table{width:100%;border-collapse:collapse;min-width:1080px;background:#fff}
-    thead th{position:sticky;top:0;background:#f8fbff;z-index:1}
-    th,td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-    th{font-size:12px;text-align:left;color:var(--muted);font-weight:800}
-    td{font-size:14px;line-height:1.65}
-    td.row-head{width:180px;background:#fbfcfd;font-weight:800;color:#2a3a49}
-    .col-car{min-width:220px}
-    .car-head{display:flex;flex-direction:column;gap:4px}
-    .brand{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.04em}
-    .car-name{font-size:20px;font-weight:900;line-height:1.2;color:var(--text)}
-    .car-sub{font-size:12px;color:var(--muted);line-height:1.5}
-    .price{font-size:24px;font-weight:900;letter-spacing:-.03em}
-    .muted{color:var(--muted)}
-    .badge{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
-    .badge.good{background:var(--good-soft);color:var(--good)}
-    .badge.warn{background:var(--warn-soft);color:var(--warn)}
-    .badge.blue{background:var(--accent-soft);color:var(--accent)}
-    .mini-list{display:grid;gap:6px;padding-left:18px;margin:0}
-    .mini-list li{font-size:13px;color:var(--muted);line-height:1.6}
-    .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    .info-card{background:var(--panel-soft);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px}
-    .info-card h3{font-size:16px}
-    .info-card p{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.7}
-    .stack{display:grid;gap:10px}
-    .insurance-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .insurance-card{border:1px solid var(--line);border-radius:var(--radius-md);padding:18px;background:var(--panel-soft)}
-    .insurance-card h3{font-size:18px}
-    .insurance-price{margin-top:10px;font-size:24px;font-weight:900}
-    .insurance-card p{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.7}
-    .footnote{margin-top:16px;padding:16px 18px;background:#fbfcfd;border:1px dashed var(--line);border-radius:var(--radius-md);color:var(--muted);font-size:12px;line-height:1.75}
-    .source-list{margin:10px 0 0;padding-left:18px}
-    .source-list li{margin-top:4px}
-    .link{color:var(--accent);text-decoration:none;font-weight:700}
-    .photo-modal{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center}
-    .photo-modal.open{display:flex}
-    .photo-overlay{position:absolute;inset:0;background:rgba(12,18,26,.72)}
-    .photo-dialog{position:relative;z-index:2;width:min(1180px,94vw);max-height:88vh;overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 64px rgba(0,0,0,.35);padding:22px}
-    .photo-top{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
-    .photo-top p{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6}
-    .btn-close{padding:10px 12px;border-radius:10px;background:#f4f6f8;color:var(--text)}
-    .viewer-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-    .viewer-tab{padding:8px 12px;border-radius:999px;background:#f3f6fa;color:var(--muted);border:1px solid var(--line)}
-    .viewer-tab.active{background:var(--accent-soft);color:var(--accent);border-color:#cfe0ff}
-    .viewer-panel{display:none;margin-top:18px}
-    .viewer-panel.active{display:block}
-    .photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-    .photo-card{border:1px solid var(--line);border-radius:16px;background:#fbfcfd;overflow:hidden}
-    .photo-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#eef2f6}
-    .photo-meta{padding:12px}
-    .photo-meta strong{display:block;font-size:14px}
-    .photo-meta span{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.6}
-    .photo-empty{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;background:#eef2f6;color:var(--muted);font-size:13px;text-align:center;padding:14px}
-    .seat-variant-list{display:grid;gap:14px}
-    .seat-variant-card{border:1px solid var(--line);border-radius:16px;background:#fbfcfd;overflow:hidden}
-    .seat-variant-card.primary{border-color:#b8cff8;box-shadow:0 0 0 3px var(--accent-soft)}
-    .seat-variant-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;object-position:center;background:#eef2f6}
-    .seat-variant-card .photo-empty{aspect-ratio:16/9}
-    .seat-badge{display:inline-flex;margin-bottom:6px;padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;font-weight:900}
-    @media (max-width:1180px){
-      .hero-grid,.quick-grid,.insurance-grid,.cards-2{grid-template-columns:1fr 1fr}
-      .photo-grid{grid-template-columns:1fr 1fr}
+
+    html {
+      scroll-behavior: smooth;
     }
-    @media (max-width:760px){
-      .shell{padding:14px}
-      .hero,.section{padding:18px}
-      .hero-grid,.quick-grid,.insurance-grid,.cards-2{grid-template-columns:1fr}
-      .photo-grid{grid-template-columns:1fr}
-      td,th{padding:12px}
-      td.row-head{min-width:120px}
-      .price,.insurance-price{font-size:22px}
-      .photo-dialog{padding:16px}
-      .hover-preview{left:0;width:min(240px,80vw)}
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(180deg, #eef3f8 0, rgba(238, 243, 248, 0) 320px),
+        var(--bg);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(185, 196, 207, 0.72);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(1480px, calc(100% - 40px));
+      min-height: 64px;
+      margin: 0 auto;
+    }
+
+    .brand-block {
+      min-width: 210px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .page-kicker {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+    }
+
+    .nav a {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 8px 11px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .nav a:hover,
+    .nav a:focus-visible {
+      border-color: var(--line);
+      background: var(--surface-soft);
+      color: var(--text);
+      outline: none;
+    }
+
+    .page {
+      width: min(1480px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 22px 0 56px;
+    }
+
+    .band {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .band:first-child {
+      padding-top: 8px;
+    }
+
+    .band-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .band-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .band-copy {
+      max-width: 720px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag.blue {
+      border-color: #c5d9ff;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .tag.green {
+      border-color: #bfdfd4;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.amber {
+      border-color: #ead3a2;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag.red {
+      border-color: #f0c0bd;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .decision-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .decision-tile {
+      min-height: 142px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .decision-tile strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .decision-tile p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .at-a-glance {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #16202c;
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .at-a-glance h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .at-a-glance p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .glance-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .glance-row {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 13px;
+    }
+
+    .glance-row span:first-child {
+      color: rgba(255, 255, 255, 0.62);
+      font-weight: 800;
+    }
+
+    .vehicle-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .vehicle-card {
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .vehicle-card.is-featured {
+      border-color: #6b9be8;
+      box-shadow: 0 14px 34px rgba(31, 95, 191, 0.17);
+      transform: translateY(-2px);
+    }
+
+    .vehicle-media {
+      position: relative;
+      background: #e8edf2;
+    }
+
+    .vehicle-media img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .vehicle-media.contain img {
+      object-fit: contain;
+      padding: 8px;
+    }
+
+    .vehicle-label {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      max-width: calc(100% - 20px);
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(12, 20, 30, 0.78);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .vehicle-body {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .maker {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .vehicle-name {
+      margin: 3px 0 0;
+      font-size: 19px;
+      line-height: 1.25;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .vehicle-sub {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .price-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 11px;
+    }
+
+    .price-line strong {
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .price-line span {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .stat-list {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .stat-list li {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .stat-list b {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .fit {
+      min-height: 42px;
+      padding: 10px;
+      border-left: 3px solid var(--blue);
+      background: var(--blue-soft);
+      color: #173b74;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .lens-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .control-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .control-panel h3 {
+      margin: 0;
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 16px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .segmented {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+    }
+
+    .segmented button,
+    .table-filter button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .segmented button {
+      padding: 8px 10px;
+    }
+
+    .segmented button:hover,
+    .segmented button:focus-visible,
+    .table-filter button:hover,
+    .table-filter button:focus-visible {
+      border-color: var(--line-strong);
+      color: var(--text);
+      outline: none;
+    }
+
+    .segmented button.active,
+    .table-filter button.active {
+      border-color: #94b9f5;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .recommendation {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .recommendation-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+
+    .recommendation-title {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .recommendation-car {
+      display: block;
+      margin-top: 4px;
+      font-size: 25px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .recommendation-head p {
+      max-width: 620px;
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .score-board {
+      display: grid;
+      gap: 11px;
+      padding: 16px;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 168px 1fr 46px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .score-row b {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    .score-track {
+      position: relative;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #e8edf2;
+    }
+
+    .score-fill {
+      display: block;
+      width: var(--score);
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--blue), #3a9b76);
+      transition: width 180ms ease;
+    }
+
+    .score-value {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .cost-lanes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .lane-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .lane-card h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 142px 1fr 96px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bar-row b {
+      line-height: 1.25;
+    }
+
+    .bar-track {
+      height: 11px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: #e8edf2;
+    }
+
+    .bar-fill {
+      display: block;
+      width: var(--bar);
+      height: 100%;
+      border-radius: 4px;
+      background: var(--green);
+    }
+
+    .bar-fill.warn {
+      background: var(--amber);
+    }
+
+    .bar-fill.red {
+      background: var(--red);
+    }
+
+    .bar-value {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .table-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .table-filter button {
+      padding: 8px 11px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .table-note {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .option-card {
+      display: grid;
+      gap: 12px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .option-card h3 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.3;
+      letter-spacing: 0;
+    }
+
+    .option-price {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: baseline;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .option-price b {
+      font-size: 21px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .option-price span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .option-block {
+      display: grid;
+      gap: 6px;
+    }
+
+    .option-block strong {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .option-block p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--surface);
+    }
+
+    th,
+    td {
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: 0;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: #f2f6fa;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      width: 174px;
+      min-width: 174px;
+      background: #fbfcfd;
+      color: #26384a;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    td {
+      min-width: 236px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .cell-title {
+      display: block;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+
+    .cell-sub {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .strong-price {
+      display: block;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    td.cell-win {
+      position: relative;
+      background: linear-gradient(90deg, rgba(232, 246, 239, 0.92), rgba(255, 255, 255, 0.96));
+      box-shadow: inset 4px 0 0 var(--green);
+    }
+
+    td.cell-strong {
+      position: relative;
+      background: linear-gradient(90deg, rgba(234, 242, 255, 0.95), rgba(255, 255, 255, 0.96));
+      box-shadow: inset 4px 0 0 var(--blue);
+    }
+
+    td.cell-caution {
+      position: relative;
+      background: linear-gradient(90deg, rgba(255, 243, 216, 0.95), rgba(255, 255, 255, 0.96));
+      box-shadow: inset 4px 0 0 var(--amber);
+    }
+
+    .strength-label {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      margin-bottom: 7px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .strength-label.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .strength-label.amber {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .photo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .photo-tabs button {
+      min-height: 38px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .photo-tabs button.active {
+      border-color: #94b9f5;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .photo-panel {
+      display: none;
+    }
+
+    .photo-panel.active {
+      display: block;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .photo-card {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      height: 100%;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .photo-card img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      object-position: center;
+      background: #e8edf2;
+    }
+
+    .photo-card.cover img {
+      object-fit: cover;
+    }
+
+    .photo-card-body {
+      padding: 12px;
+    }
+
+    .photo-card strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.35;
+      font-weight: 900;
+    }
+
+    .photo-card span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .seat-stack {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      height: 100%;
+      min-height: 0;
+      background: #e8edf2;
+    }
+
+    .seat-stack img {
+      height: 100%;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .note-card {
+      padding: 15px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .note-card h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .note-card p,
+    .note-card ul {
+      margin: 9px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .note-card ul {
+      padding-left: 18px;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .mobile-stack {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .summary-grid,
+      .lens-layout,
+      .cost-lanes {
+        grid-template-columns: 1fr;
+      }
+
+      .vehicle-grid,
+      .photo-grid,
+      .option-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .decision-board,
+      .note-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        font-size: 14px;
+      }
+
+      .topbar-inner,
+      .page {
+        width: min(100% - 24px, 1480px);
+      }
+
+      .topbar-inner {
+        display: block;
+        padding: 12px 0 8px;
+      }
+
+      .brand-block {
+        min-width: 0;
+      }
+
+      .nav {
+        padding: 8px 0 0;
+      }
+
+      .band {
+        padding: 20px 0;
+      }
+
+      .band-head,
+      .table-toolbar,
+      .recommendation-head {
+        display: grid;
+        align-items: start;
+      }
+
+      .band-title {
+        font-size: 21px;
+      }
+
+      .vehicle-grid,
+      .photo-grid,
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .price-line {
+        align-items: start;
+      }
+
+      .price-line strong {
+        font-size: 22px;
+      }
+
+      .stat-list li {
+        grid-template-columns: 86px 1fr;
+      }
+
+      .score-row,
+      .bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .score-value,
+      .bar-value,
+      .table-note {
+        text-align: left;
+      }
+
+      .table-wrap {
+        display: none;
+      }
+
+      .mobile-stack {
+        display: grid;
+        gap: 12px;
+      }
+
+      .mobile-compare-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .mobile-compare-card h3 {
+        margin: 0;
+        padding: 13px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface-soft);
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+
+      .mobile-rows {
+        display: grid;
+      }
+
+      .mobile-row {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 10px;
+        padding: 12px 13px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .mobile-row:last-child {
+        border-bottom: 0;
+      }
+
+      .mobile-row b {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 900;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <section class="hero">
-      <div class="hero-grid">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <h1 class="page-title">자동차 비교 대시보드</h1>
+        <div class="page-kicker">쏘렌토 · 싼타페 · Model Y RWD · Model Y L</div>
+      </div>
+      <nav class="nav" aria-label="페이지 이동">
+        <a href="#summary">요약</a>
+        <a href="#priority">우선순위</a>
+        <a href="#cost">비용</a>
+        <a href="#details">상세표</a>
+        <a href="#photos">사진</a>
+        <a href="#notes">메모</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="band" id="summary">
+      <div class="band-head">
         <div>
-          <span class="eyebrow">자동차 구매 비교 · 2026-04-27 기준</span>
-          <h1>이제는 보고서 말고<br />진짜 비교표처럼 보이게 정리했습니다</h1>
-          <p>이번 화면은 <strong>비교가 잘 되도록</strong> 다시 짰습니다. 위에서 감으로 읽고, 아래에서는 <strong>가격 · 제원 · 연비 · 보증 · 보조금 · 보험 예상가</strong>를 한 줄씩 직접 비교할 수 있습니다.</p>
-          <div class="action-row">
-            <button class="btn-primary" type="button" id="open-photo-compare">사진 비교</button>
-            <button class="btn-secondary" type="button" id="open-photo-interior">실내 비교</button>
-          </div>
+          <h2 class="band-title">첫 화면에서 바로 갈리는 선택지</h2>
+          <p class="band-copy">가격, 가족 사용성, 2열 만족감, 전기차 보조금, 보험료를 한 화면에 압축했습니다. 기준 데이터는 기존 비교 페이지의 정정값을 그대로 사용했습니다.</p>
         </div>
-        <div class="hero-notes">
-          <div class="note"><strong>중요 정정</strong><span>쏘렌토 하이브리드 AWD 시그니처 시작가는 <strong>4,795만 원</strong>으로 수정했습니다.</span></div>
-          <div class="note"><strong>싼타페 비교 기준</strong><span>비교 기준은 사용자가 지정한 대로, 실제 인기 트림 성격에 맞춰 <strong>싼타페 하이브리드 AWD 캘리그래피</strong>로 맞췄습니다.</span></div>
-          <div class="note"><strong>보험 비교 기준</strong><span><strong>만 30대 초중반 · 운전경력 6년 이상 · 무사고 · 부부한정 · 마일리지 · TMAP 99점 · 자녀특약 적용</strong> 전제로 다시 낮춰 잡은 예상 구간입니다.</span></div>
+        <div class="meta-row" aria-label="비교 기준">
+          <span class="tag blue">2026-04-27 기준</span>
+          <span class="tag">용인 보조금 메모</span>
+          <span class="tag">보험 예상 구간</span>
         </div>
       </div>
 
-      <div class="quick-grid">
-        <article class="quick-card preview-card">
-          <div class="label">가격만 보면 가장 낮음</div>
-          <span class="value">모델 Y RWD</span>
-          <div class="desc">보조금 반영 전 4,999만 원 / 용인 기준 국고 188만 원 + 지방비 별도</div>
-          <div class="hover-preview"><img src="./images/modely-rwd-2026-front.webp" alt="Model Y RWD 미리보기" /><span>2026 facelift 기준 미리보기 · 클릭하면 팝업에서 같은 각도로 비교</span></div>
+      <div class="summary-grid">
+        <div class="decision-board">
+          <article class="decision-tile">
+            <span class="tag green">가장 무난</span>
+            <strong>쏘렌토 하이브리드 AWD</strong>
+            <p>가격, 공간, 보험료, 검증된 패밀리카 감각이 가장 고르게 맞습니다.</p>
+          </article>
+          <article class="decision-tile">
+            <span class="tag blue">가족 만족감</span>
+            <strong>싼타페 하이브리드 AWD</strong>
+            <p>2열 공간감, 승차감, 실내 고급감이 우선이면 추가 비용을 설명하기 쉽습니다.</p>
+          </article>
+          <article class="decision-tile">
+            <span class="tag amber">전기차 목적형</span>
+            <strong>Model Y RWD / L</strong>
+            <p>RWD는 진입가, Y L은 6인승 EV라는 목적이 뚜렷할 때 힘이 납니다.</p>
+          </article>
+        </div>
+
+        <aside class="at-a-glance" aria-label="빠른 결론">
+          <h2>빠른 결론</h2>
+          <p>필수 옵션까지 넣으면 가격 우선은 Model Y RWD, 계약 리스크까지 낮게 보려면 쏘렌토, 가족 만족감은 싼타페부터 보는 흐름이 가장 자연스럽습니다.</p>
+          <div class="glance-list">
+            <div class="glance-row"><span>가격</span><strong>필수 옵션 포함: Model Y RWD 4,811만 원, 쏘렌토 5,127만 원, 싼타페 5,276만 원</strong></div>
+            <div class="glance-row"><span>보험</span><strong>국산 하이브리드가 확실히 유리</strong></div>
+            <div class="glance-row"><span>2열</span><strong>싼타페와 Model Y L 우세</strong></div>
+            <div class="glance-row"><span>3열</span><strong>가끔 쓰는 용도라면 싼타페, EV 6인승이면 Y L</strong></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="vehicle-grid" aria-label="차량 요약 카드">
+        <article class="vehicle-card is-featured" data-car="sorento">
+          <div class="vehicle-media">
+            <img src="./images/sorento-2026-front.jpg" alt="쏘렌토 하이브리드 전면" />
+            <span class="vehicle-label">균형형 패밀리 SUV</span>
+          </div>
+          <div class="vehicle-body">
+            <div>
+              <div class="maker">KIA</div>
+              <h3 class="vehicle-name">쏘렌토 하이브리드 AWD</h3>
+              <p class="vehicle-sub">시그니처 · 전자식 4WD</p>
+            </div>
+            <div class="price-line"><strong>4,795만</strong><span>기본 판매가 4,869만</span></div>
+            <ul class="stat-list">
+              <li><b>연비</b><span>13.8 km/L</span></li>
+              <li><b>좌석</b><span>5인승 기본, 6/7인승 선택</span></li>
+              <li><b>보험</b><span>연 55만~80만 원대</span></li>
+            </ul>
+            <div class="fit">총비용과 가족차 안정감을 함께 볼 때 기준점이 되는 차.</div>
+          </div>
         </article>
-        <article class="quick-card preview-card">
-          <div class="label">하이브리드 2대 중 균형형</div>
-          <span class="value">쏘렌토 AWD 시그니처</span>
-          <div class="desc">가격·공간·옵션 밸런스가 가장 안정적인 편</div>
-          <div class="hover-preview"><img src="./images/sorento-2026-front.jpg" alt="쏘렌토 하이브리드 미리보기" /><span>2026 공식 이미지 미리보기 · 클릭하면 팝업에서 같은 각도로 비교</span></div>
+
+        <article class="vehicle-card" data-car="santafe">
+          <div class="vehicle-media">
+            <img src="./images/santafe-2026-front.webp" alt="싼타페 하이브리드 전면" />
+            <span class="vehicle-label">실내 만족감 우선</span>
+          </div>
+          <div class="vehicle-body">
+            <div>
+              <div class="maker">HYUNDAI</div>
+              <h3 class="vehicle-name">싼타페 하이브리드 AWD</h3>
+              <p class="vehicle-sub">캘리그래피 · HTRAC AWD</p>
+            </div>
+            <div class="price-line"><strong>5,127만</strong><span>기본 판매가 5,206만</span></div>
+            <ul class="stat-list">
+              <li><b>연비</b><span>14.0 km/L</span></li>
+              <li><b>좌석</b><span>5인승 기본, 6/7인승 선택</span></li>
+              <li><b>보험</b><span>연 60만~85만 원대</span></li>
+            </ul>
+            <div class="fit">2열, 승차감, 실내 고급감에 돈을 더 쓰는 선택.</div>
+          </div>
         </article>
-        <article class="quick-card preview-card">
-          <div class="label">실내 만족감 우선</div>
-          <span class="value">싼타페 AWD 캘리그래피</span>
-          <div class="desc">인기 상위 트림 기준으로 실내 체감과 편의장비가 강함</div>
-          <div class="hover-preview"><img src="./images/santafe-2026-front.webp" alt="싼타페 하이브리드 미리보기" /><span>2026 공식 이미지 미리보기 · 클릭하면 팝업에서 같은 각도로 비교</span></div>
+
+        <article class="vehicle-card" data-car="modely-rwd">
+          <div class="vehicle-media contain">
+            <img src="./images/modely-rwd-2026-front.webp" alt="Model Y RWD 전면" />
+            <span class="vehicle-label">전기차 진입형</span>
+          </div>
+          <div class="vehicle-body">
+            <div>
+              <div class="maker">TESLA</div>
+              <h3 class="vehicle-name">Model Y RWD</h3>
+              <p class="vehicle-sub">5인승 · 보조금 100% 가격구간</p>
+            </div>
+            <div class="price-line"><strong>4,811만</strong><span>4,999만 - 국고 188만<br />지방비 별도</span></div>
+            <ul class="stat-list">
+              <li><b>전비</b><span>5.6 km/kWh, 400km</span></li>
+              <li><b>좌석</b><span>5인승</span></li>
+              <li><b>보험</b><span>연 85만~120만 원대</span></li>
+            </ul>
+            <div class="fit">충전 환경이 맞으면 초기 가격과 전비가 매력적인 후보.</div>
+          </div>
         </article>
-        <article class="quick-card preview-card">
-          <div class="label">3열 EV 목적형</div>
-          <span class="value">Model Y L</span>
-          <div class="desc">6인승 전기차가 꼭 필요할 때만 강한 선택지</div>
-          <div class="hover-preview"><img src="./images/modely-l-front.jpg" alt="Model Y L 미리보기" /><span>마우스 오버 미리보기 · 클릭하면 팝업에서 같은 각도로 비교</span></div>
+
+        <article class="vehicle-card" data-car="modely-l">
+          <div class="vehicle-media">
+            <img src="./images/modely-l-front.jpg" alt="Model Y L 전면" />
+            <span class="vehicle-label">6인승 EV 목적형</span>
+          </div>
+          <div class="vehicle-body">
+            <div>
+              <div class="maker">TESLA</div>
+              <h3 class="vehicle-name">Model Y L</h3>
+              <p class="vehicle-sub">6인승 · 롱휠베이스 AWD</p>
+            </div>
+            <div class="price-line"><strong>6,789만</strong><span>6,999만 - 국고 210만<br />지방비 별도</span></div>
+            <ul class="stat-list">
+              <li><b>전비</b><span>5.6 km/kWh, 543km</span></li>
+              <li><b>좌석</b><span>6인승, 2+2+2</span></li>
+              <li><b>보험</b><span>연 100만~145만 원대</span></li>
+            </ul>
+            <div class="fit">6인승 전기차가 꼭 필요할 때 비교 가치가 커집니다.</div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
+    <section class="band" id="priority">
+      <div class="band-head">
         <div>
-          <h2>핵심 비교표</h2>
-          <p>이 표 하나로 대표 트림, 가격, 구동계, 연비, 보증, 보험까지 한 번에 보이게 했습니다.</p>
-        </div>
-        <div class="chip-row">
-          <span class="chip">공식 가격 재검증 반영</span>
-          <span class="chip">용인 보조금 메모 반영</span>
-          <span class="chip">보험은 예상 구간</span>
+          <h2 class="band-title">우선순위별 추천</h2>
+          <p class="band-copy">같은 차라도 목적이 바뀌면 순위가 바뀝니다. 구매 이유에 가까운 항목을 기준으로 점수를 다시 보여줍니다.</p>
         </div>
       </div>
 
-      <div class="matrix-wrap">
-        <table>
+      <div class="lens-layout">
+        <aside class="control-panel">
+          <h3>비교 기준</h3>
+          <div class="segmented" role="tablist" aria-label="우선순위 선택">
+            <button type="button" class="active" data-priority="balance">전체 균형</button>
+            <button type="button" data-priority="family">가족 승차감</button>
+            <button type="button" data-priority="cost">초기 비용</button>
+            <button type="button" data-priority="insurance">보험 부담</button>
+            <button type="button" data-priority="ev">전기차 생활</button>
+            <button type="button" data-priority="six">6인승/3열</button>
+          </div>
+        </aside>
+
+        <article class="recommendation" aria-live="polite">
+          <div class="recommendation-head">
+            <div>
+              <p class="recommendation-title" id="priorityLabel">전체 균형 추천</p>
+              <strong class="recommendation-car" id="priorityCar">쏘렌토 하이브리드 AWD</strong>
+              <p id="priorityText">가격, 보험료, 공간, 검증된 패밀리카 감각이 가장 고르게 맞습니다. 첫 계약 후보를 하나로 좁혀야 하면 기준점으로 쓰기 좋습니다.</p>
+            </div>
+            <span class="tag blue" id="priorityTag">균형형</span>
+          </div>
+          <div class="score-board" id="scoreBoard">
+            <div class="score-row" data-car="sorento"><b>쏘렌토 HEV AWD</b><span class="score-track"><span class="score-fill" style="--score: 93%;"></span></span><span class="score-value">93</span></div>
+            <div class="score-row" data-car="santafe"><b>싼타페 HEV AWD</b><span class="score-track"><span class="score-fill" style="--score: 89%;"></span></span><span class="score-value">89</span></div>
+            <div class="score-row" data-car="modely-rwd"><b>Model Y RWD</b><span class="score-track"><span class="score-fill" style="--score: 84%;"></span></span><span class="score-value">84</span></div>
+            <div class="score-row" data-car="modely-l"><b>Model Y L</b><span class="score-track"><span class="score-fill" style="--score: 70%;"></span></span><span class="score-value">70</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="cost">
+      <div class="band-head">
+        <div>
+          <h2 class="band-title">비용은 가격과 보험을 따로 봐야 합니다</h2>
+          <p class="band-copy">전기차 가격은 지역 보조금이 미확정인 점을 감안해 국고보조금만 반영했습니다. 보험료는 국산 하이브리드보다 높게 잡는 편이 안전합니다.</p>
+        </div>
+      </div>
+
+      <div class="cost-lanes">
+        <article class="lane-card">
+          <h3>초기 비용(필수 옵션 포함)</h3>
+          <div class="bar-list">
+            <div class="bar-row"><b>Model Y RWD</b><span class="bar-track"><span class="bar-fill" style="--bar: 71%;"></span></span><span class="bar-value">4,811만</span></div>
+            <div class="bar-row"><b>쏘렌토</b><span class="bar-track"><span class="bar-fill" style="--bar: 76%;"></span></span><span class="bar-value">5,127만</span></div>
+            <div class="bar-row"><b>싼타페</b><span class="bar-track"><span class="bar-fill warn" style="--bar: 78%;"></span></span><span class="bar-value">5,276만</span></div>
+            <div class="bar-row"><b>Model Y L</b><span class="bar-track"><span class="bar-fill red" style="--bar: 100%;"></span></span><span class="bar-value">6,789만</span></div>
+          </div>
+        </article>
+
+        <article class="lane-card">
+          <h3>보험 예상가 하단</h3>
+          <div class="bar-list">
+            <div class="bar-row"><b>쏘렌토</b><span class="bar-track"><span class="bar-fill" style="--bar: 55%;"></span></span><span class="bar-value">55만대</span></div>
+            <div class="bar-row"><b>싼타페</b><span class="bar-track"><span class="bar-fill" style="--bar: 60%;"></span></span><span class="bar-value">60만대</span></div>
+            <div class="bar-row"><b>Model Y RWD</b><span class="bar-track"><span class="bar-fill warn" style="--bar: 85%;"></span></span><span class="bar-value">85만대</span></div>
+            <div class="bar-row"><b>Model Y L</b><span class="bar-track"><span class="bar-fill red" style="--bar: 100%;"></span></span><span class="bar-value">100만대</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="band" id="details">
+      <div class="band-head">
+        <div>
+          <h2 class="band-title">상세 비교표</h2>
+          <p class="band-copy">추천 트림에 자주 붙는 체감 필수 옵션과 선택 추천 옵션을 함께 비교합니다. 데스크톱에서는 첫 열과 헤더를 고정하고, 모바일에서는 차량별 카드로 바뀝니다.</p>
+        </div>
+      </div>
+
+      <div class="option-grid" aria-label="추천 트림 옵션 비교">
+        <article class="option-card">
+          <div>
+            <span class="tag green">균형 추천</span>
+            <h3>쏘렌토 HEV AWD 시그니처</h3>
+          </div>
+          <div class="option-price"><b>5,127만</b><span>필수 옵션 포함</span></div>
+          <div class="option-block">
+            <strong>많이 고르는 필수</strong>
+            <p>6인승 84만 + 드라이브 와이즈 129만 + HUD/빌트인 캠 2 119만</p>
+          </div>
+          <div class="option-block">
+            <strong>추가 추천</strong>
+            <p>컴포트 109만, 스마트 커넥트 70만, KRELL 64만, 파노라마 선루프 109만</p>
+          </div>
+        </article>
+
+        <article class="option-card">
+          <div>
+            <span class="tag blue">가족 추천</span>
+            <h3>싼타페 HEV AWD 캘리그래피</h3>
+          </div>
+          <div class="option-price"><b>5,276만</b><span>필수 옵션 포함</span></div>
+          <div class="option-block">
+            <strong>많이 고르는 필수</strong>
+            <p>6인승 104만 + 빌트인 캠 2/증강현실 내비 45만</p>
+          </div>
+          <div class="option-block">
+            <strong>추가 추천</strong>
+            <p>듀얼 와이드 선루프 89만, BOSE 프리미엄 사운드 64만, 라이프스타일 49만</p>
+          </div>
+        </article>
+
+        <article class="option-card">
+          <div>
+            <span class="tag amber">무옵션 추천</span>
+            <h3>Model Y RWD</h3>
+          </div>
+          <div class="option-price"><b>4,811만</b><span>국고 반영</span></div>
+          <div class="option-block">
+            <strong>많이 고르는 필수</strong>
+            <p>차량 옵션은 무옵션 추천. 19인치 휠, 5인승, 기본 오토파일럿 구성으로 충분.</p>
+          </div>
+          <div class="option-block">
+            <strong>추가 추천</strong>
+            <p>고속도로 주행이 많으면 향상된 오토파일럿 452.2만. FSD 904.3만은 보류 권장.</p>
+          </div>
+        </article>
+
+        <article class="option-card">
+          <div>
+            <span class="tag amber">목적형 추천</span>
+            <h3>Model Y L AWD</h3>
+          </div>
+          <div class="option-price"><b>6,789만</b><span>국고 반영</span></div>
+          <div class="option-block">
+            <strong>많이 고르는 필수</strong>
+            <p>6인승, 19인치 휠, 롱레인지 AWD가 기본이라 차량 옵션은 무옵션 추천.</p>
+          </div>
+          <div class="option-block">
+            <strong>추가 추천</strong>
+            <p>향상된 오토파일럿 452.2만은 선택. FSD 904.3만은 국내 활용성을 보고 후순위.</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="footer-note">옵션 가격은 기아/현대 공식 가격표와 Tesla 옵션 가격 조회값을 바탕으로 정리했습니다. “많이 고르는 필수”는 실제 판매 순위가 아니라 패밀리 SUV 구매 시 자주 묶이는 체감 필수 구성 기준이며, 최종 금액은 견적서와 세제 적용 방식에 따라 달라질 수 있습니다.</p>
+
+      <div class="table-toolbar">
+        <div class="table-filter" role="tablist" aria-label="상세표 필터">
+          <button type="button" class="active" data-filter="all">전체</button>
+          <button type="button" data-filter="cost">비용</button>
+          <button type="button" data-filter="options">옵션</button>
+          <button type="button" data-filter="space">공간</button>
+          <button type="button" data-filter="feel">체감</button>
+          <button type="button" data-filter="ownership">관리</button>
+        </div>
+        <div class="table-note">단위와 전제는 기존 비교 페이지 기준</div>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="차량 상세 비교표">
           <thead>
             <tr>
-              <th>비교 항목</th>
-              <th class="col-car">
-                <div class="car-head">
-                  <span class="brand">KIA</span>
-                  <span class="car-name">쏘렌토 하이브리드 AWD</span>
-                  <span class="car-sub">시그니처 · 공식 기준 비교축</span>
-                </div>
-              </th>
-              <th class="col-car">
-                <div class="car-head">
-                  <span class="brand">HYUNDAI</span>
-                  <span class="car-name">싼타페 하이브리드 AWD</span>
-                  <span class="car-sub">캘리그래피 · 인기 상위 트림 기준</span>
-                </div>
-              </th>
-              <th class="col-car">
-                <div class="car-head">
-                  <span class="brand">TESLA</span>
-                  <span class="car-name">Model Y RWD</span>
-                  <span class="car-sub">5인승 · 보조금 100% 가격구간</span>
-                </div>
-              </th>
-              <th class="col-car">
-                <div class="car-head">
-                  <span class="brand">TESLA</span>
-                  <span class="car-name">Model Y L</span>
-                  <span class="car-sub">6인승 · 롱휠베이스 AWD</span>
-                </div>
-              </th>
+              <th>항목</th>
+              <th><span class="cell-title">쏘렌토 HEV AWD</span><span class="cell-sub">시그니처 · 전자식 4WD</span></th>
+              <th><span class="cell-title">싼타페 HEV AWD</span><span class="cell-sub">캘리그래피 · HTRAC AWD</span></th>
+              <th><span class="cell-title">Model Y RWD</span><span class="cell-sub">5인승 · 보조금 100% 구간</span></th>
+              <th><span class="cell-title">Model Y L</span><span class="cell-sub">6인승 · 롱휠베이스 AWD</span></th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td class="row-head">대표 트림</td>
-              <td>시그니처 전자식 4WD</td>
-              <td>캘리그래피 AWD</td>
-              <td>RWD</td>
-              <td>Model Y L AWD</td>
+          <tbody id="comparisonRows">
+            <tr data-group="cost">
+              <th>초기 비용</th>
+              <td><span class="strong-price">4,795만 원</span><span class="muted">기본 판매가 4,869만 원</span></td>
+              <td><span class="strong-price">5,127만 원</span><span class="muted">기본 판매가 5,206만 원</span></td>
+              <td class="cell-win"><span class="strength-label">차값 최저</span><span class="strong-price">4,811만 원</span><span class="muted">4,999만 원 - 국고 188만 원, 지방비 별도</span></td>
+              <td><span class="strong-price">6,789만 원</span><span class="muted">6,999만 원 - 국고 210만 원 수준, 지방비 별도</span></td>
             </tr>
-            <tr>
-              <td class="row-head">시작 가격</td>
-              <td><div class="price">4,795만 원</div><div class="muted">기본 판매가 4,869만 원</div></td>
-              <td><div class="price">5,127만 원</div><div class="muted">기본 판매가 5,206만 원</div></td>
-              <td><div class="price">4,999만 원</div><div class="muted">현재 추적가 기준</div></td>
-              <td><div class="price">6,999만 원</div><div class="muted">초기 출시가 6,499만 원</div></td>
+            <tr data-group="options">
+              <th>많이 고르는 필수 옵션</th>
+              <td><strong>332만 원</strong><br />6인승 84만 + 드라이브 와이즈 129만 + HUD/빌트인 캠 2 119만</td>
+              <td><strong>149만 원</strong><br />6인승 104만 + 빌트인 캠 2/증강현실 내비 45만</td>
+              <td class="cell-win"><span class="strength-label">추가비 없음</span><strong>0원</strong><br />무옵션 추천. 19인치 휠, 5인승, 기본 오토파일럿 구성으로 충분.</td>
+              <td class="cell-strong"><span class="strength-label blue">6인승 기본</span><strong>0원</strong><br />6인승, 19인치 휠, 롱레인지 AWD가 기본이라 무옵션 추천.</td>
             </tr>
-            <tr>
-              <td class="row-head">왜 이 트림으로 비교?</td>
-              <td><span class="badge blue">기준 차량</span><div class="muted">사용자가 직접 지정한 정정 가격 기준</div></td>
-              <td><span class="badge blue">인기 상위 트림</span><div class="muted">실제 구매/추천 체감이 높은 싼타페 대표 상위 트림 기준</div></td>
-              <td><span class="badge good">엔트리 EV</span><div class="muted">모델 Y 실구매 대표 진입형</div></td>
-              <td><span class="badge warn">목적형 EV</span><div class="muted">6인승이 핵심 포인트인 파생형</div></td>
+            <tr data-group="options">
+              <th>추가 추천 옵션</th>
+              <td><strong>352만 원</strong><br />컴포트 109만 + 스마트 커넥트 70만 + KRELL 64만 + 파노라마 선루프 109만</td>
+              <td class="cell-win"><span class="strength-label">추천 옵션 부담 낮음</span><strong>202만 원</strong><br />듀얼 와이드 선루프 89만 + BOSE 64만 + 라이프스타일 49만</td>
+              <td><strong>452.2만 원</strong><br />고속도로 주행이 많으면 향상된 오토파일럿. FSD 904.3만은 보류 권장.</td>
+              <td><strong>452.2만 원</strong><br />향상된 오토파일럿은 선택. FSD 904.3만은 국내 활용성 확인 후 판단.</td>
             </tr>
-            <tr>
-              <td class="row-head">구동계</td>
+            <tr data-group="options">
+              <th>옵션 포함 예상가</th>
+              <td><strong>필수 5,127만 원</strong><br /><span class="muted">필수+추천 전체 적용 시 약 5,479만 원</span></td>
+              <td><strong>필수 5,276만 원</strong><br /><span class="muted">필수+추천 전체 적용 시 약 5,478만 원</span></td>
+              <td class="cell-win"><span class="strength-label">필수 구성 최저</span><strong>필수 4,811만 원</strong><br /><span class="muted">향상된 오토파일럿 선택 시 약 5,263만 원</span></td>
+              <td><strong>필수 6,789만 원</strong><br /><span class="muted">향상된 오토파일럿 선택 시 약 7,241만 원</span></td>
+            </tr>
+            <tr data-group="cost">
+              <th>비교 포지션</th>
+              <td class="cell-strong"><span class="strength-label blue">균형 기준</span><span class="tag blue">기준 차량</span><br />가격 정정값을 반영한 하이브리드 기준점.</td>
+              <td class="cell-strong"><span class="strength-label blue">실내 기준</span><span class="tag blue">상위 트림</span><br />실내와 편의장비 체감이 높은 대표 트림.</td>
+              <td class="cell-win"><span class="strength-label">가격 기준</span><span class="tag green">엔트리 EV</span><br />실구매 대표 진입형.</td>
+              <td class="cell-caution"><span class="strength-label amber">6인승 EV</span><span class="tag amber">목적형 EV</span><br />6인승이 핵심인 파생형.</td>
+            </tr>
+            <tr data-group="feel">
+              <th>구동계</th>
               <td>1.6 터보 하이브리드 · 6AT · 전자식 4WD</td>
-              <td>1.6 터보 하이브리드 · 6AT · HTRAC AWD</td>
+              <td class="cell-strong"><span class="strength-label blue">AWD 패밀리형</span>1.6 터보 하이브리드 · 6AT · HTRAC AWD</td>
               <td>전기차 · 후륜구동</td>
-              <td>전기차 · AWD</td>
+              <td class="cell-strong"><span class="strength-label blue">EV AWD</span>전기차 · AWD</td>
             </tr>
-            <tr>
-              <td class="row-head">시스템 출력 / 토크</td>
-              <td>235ps / 37.4kgf·m</td>
-              <td>235ps / 37.4kgf·m</td>
-              <td class="muted">공개 비교 기준은 주행거리·전비 중심</td>
-              <td class="muted">공개 비교 기준은 주행거리·전비 중심</td>
+            <tr data-group="feel">
+              <th>출력 / 토크</th>
+              <td class="cell-strong"><span class="strength-label blue">HEV 충분</span>235ps / 37.4kgf·m</td>
+              <td class="cell-strong"><span class="strength-label blue">HEV 충분</span>235ps / 37.4kgf·m</td>
+              <td class="muted">공개 비교 기준은 주행거리와 전비 중심</td>
+              <td class="muted">공개 비교 기준은 주행거리와 전비 중심</td>
             </tr>
-            <tr>
-              <td class="row-head">좌석 구성</td>
+            <tr data-group="space">
+              <th>좌석 구성</th>
               <td>기본 5인승 / 6인승 +84만 / 7인승 +69만</td>
-              <td>기본 5인승 / 6인승 +104만 / 7인승 +69만</td>
+              <td class="cell-strong"><span class="strength-label blue">선택 폭 넓음</span>기본 5인승 / 6인승 +104만 / 7인승 +69만</td>
               <td>5인승</td>
-              <td>6인승</td>
+              <td class="cell-win"><span class="strength-label">6인승 기본</span>6인승</td>
             </tr>
-            <tr>
-              <td class="row-head">차체 크기</td>
+            <tr data-group="space">
+              <th>차체 크기</th>
               <td>전장 4,815 / 전폭 1,900 / 전고 1,695 / 휠베이스 2,815mm</td>
               <td>전장 4,830 / 전폭 1,900 / 전고 1,720 / 휠베이스 2,815mm</td>
               <td>전장 4,790 / 전폭 1,980 / 전고 1,625 / 휠베이스 2,890mm</td>
-              <td>전장 4,976 / 전폭 1,982 / 전고 1,668 / 휠베이스 3,040mm</td>
+              <td class="cell-win"><span class="strength-label">휠베이스 최장</span>전장 4,976 / 전폭 1,982 / 전고 1,668 / 휠베이스 3,040mm</td>
             </tr>
-            <tr>
-              <td class="row-head">실내 인테리어</td>
-              <td>단정하고 마감 톤이 잘 맞는 편. 화려함보다는 <strong>정돈된 고급감</strong> 쪽.</td>
-              <td>나파가죽, 에르고모션, HUD, 6인승 2열 독립시트 등으로 <strong>고급 옵션 체감</strong>이 가장 강함.</td>
-              <td>미니멀하고 깔끔하지만, 한국 시승기 기준 <strong>고급감은 평범</strong>하다는 평가가 많음.</td>
-              <td>2열 캡틴시트·통풍/열선·전동조절 등 <strong>편의사양은 가장 상위</strong>. 다만 한국 실차 심층 리뷰는 아직 적음.</td>
+            <tr data-group="feel">
+              <th>실내 인테리어</th>
+              <td>단정하고 마감 톤이 잘 맞는 편. 화려함보다는 정돈된 고급감 쪽.</td>
+              <td class="cell-win"><span class="strength-label">실내 체감 우세</span>나파가죽, 에르고모션, HUD, 6인승 독립시트 등으로 고급 옵션 체감이 강함.</td>
+              <td>미니멀하고 깔끔하지만, 한국 시승기 기준 고급감은 평범하다는 평가가 많음.</td>
+              <td class="cell-strong"><span class="strength-label blue">2열 편의 우세</span>2열 캡틴시트와 편의사양은 가장 상위. 다만 한국 실차 심층 리뷰는 아직 적음.</td>
             </tr>
-            <tr>
-              <td class="row-head">승차감</td>
-              <td>정숙하고 안정감은 좋지만, 전반적으로는 <strong>조금 단단한 편</strong>으로 읽힘.</td>
-              <td>가족 태우고 타기엔 더 <strong>부드럽고 여유로운 편</strong>이라는 평가가 많음.</td>
-              <td>예전보다 좋아졌지만 여전히 <strong>단단한 편</strong>. 특히 후석 민감자라면 체감 차이가 날 수 있음.</td>
-              <td>긴 휠베이스와 하드웨어상 더 편할 가능성이 높지만, <strong>국내 실차 승차감 근거는 제한적</strong>.</td>
+            <tr data-group="feel">
+              <th>승차감</th>
+              <td>정숙하고 안정감은 좋지만 전반적으로는 조금 단단한 편.</td>
+              <td class="cell-win"><span class="strength-label">가족 승차감 우세</span>가족 태우고 타기에는 더 부드럽고 여유로운 편이라는 평가가 많음.</td>
+              <td>예전보다 좋아졌지만 여전히 단단한 편. 후석 민감자라면 체감 차이가 날 수 있음.</td>
+              <td>긴 휠베이스로 더 편할 가능성이 높지만 국내 실차 근거는 제한적.</td>
             </tr>
-            <tr>
-              <td class="row-head">2열 공간감</td>
-              <td>충분히 넓고 실용적이지만, “와 넓다” 체감은 무난한 편.</td>
-              <td><strong>2열 체감 공간 우세</strong>. 개방감, 독립시트(6인승), 가족 편의성에서 강점이 큼.</td>
-              <td>레그룸/헤드룸은 여유롭지만, 앞좌석 구조 때문에 시야 답답함을 느낄 수 있다는 평가도 있음.</td>
-              <td><strong>2열은 가장 강함</strong>. 3,040mm 휠베이스와 2+2+2 구조 덕분에 여유가 큼. 다만 3열은 성인 장거리용으로는 제한적.</td>
+            <tr data-group="space">
+              <th>2열 공간감</th>
+              <td>충분히 넓고 실용적이지만 넓다는 체감은 무난한 편.</td>
+              <td class="cell-win"><span class="strength-label">가족 2열 우세</span>2열 체감 공간 우세. 개방감, 독립시트, 가족 편의성에서 강점.</td>
+              <td>레그룸과 헤드룸은 여유롭지만 앞좌석 구조 때문에 답답함을 느낄 수 있음.</td>
+              <td class="cell-win"><span class="strength-label">2열 최강</span>2열은 가장 강함. 3,040mm 휠베이스와 2+2+2 구조가 장점.</td>
             </tr>
-            <tr>
-              <td class="row-head">3열 활용성</td>
-              <td>기본적으로 <strong>비상용/아이 위주</strong> 해석이 안전. 성인 탑승은 단거리 occasional 용도에 가까움.</td>
-              <td>여전히 상시 성인용까진 아니지만, <strong>동급 내 단거리 성인 수용성은 조금 더 낫다</strong>는 평가가 많음.</td>
-              <td><strong>해당 없음</strong>. 한국형 RWD는 사실상 2열/5인승 구성.</td>
-              <td><strong>가끔 쓰는 실용 3열</strong>에 가까움. 아이 위주 또는 단거리 성인 1~2명은 가능하지만, 성인 장거리 상시용으로 보긴 어려움.</td>
+            <tr data-group="space">
+              <th>3열 활용성</th>
+              <td>비상용 또는 아이 위주 해석이 안전. 성인은 단거리 occasional 용도.</td>
+              <td class="cell-win"><span class="strength-label">국산 3열 우세</span>상시 성인용까진 아니지만 동급 내 단거리 성인 수용성은 조금 더 낫다는 평가.</td>
+              <td>해당 없음.</td>
+              <td class="cell-strong"><span class="strength-label blue">EV 3열 후보</span>가끔 쓰는 실용 3열. 아이 위주 또는 단거리 성인 1~2명 정도로 보는 편이 안전.</td>
             </tr>
-            <tr>
-              <td class="row-head">트렁크 / 적재성</td>
-              <td>일상 패밀리카로 충분히 좋음. 2열 폴딩, 파워테일게이트, 러기지 매트 등 기본기가 탄탄함.</td>
-              <td><strong>박시한 후면과 2/3열 폴딩 활용</strong> 덕분에 짐 싣기 해석이 더 쉬운 타입.</td>
-              <td><strong>강점 뚜렷</strong>. 5인승 구조라 트렁크와 하부수납, 2열 폴딩 활용성이 좋음.</td>
-              <td>3열을 쓰면 짐칸 손해가 분명하고, <strong>3열을 접으면 실용성 회복</strong>되는 구조. 가족여행 짐은 타협이 필요함.</td>
+            <tr data-group="space">
+              <th>트렁크 / 적재</th>
+              <td>일상 패밀리카로 충분. 2열 폴딩과 러기지 활용 기본기가 좋음.</td>
+              <td class="cell-win"><span class="strength-label">적재 해석 쉬움</span>박시한 후면과 2/3열 폴딩 활용 덕분에 짐 싣기 해석이 쉬움.</td>
+              <td class="cell-strong"><span class="strength-label blue">5인승 적재 효율</span>5인승 구조라 트렁크, 하부 수납, 2열 폴딩 활용성이 좋음.</td>
+              <td>3열 사용 시 짐칸 손해가 분명하고 3열을 접으면 실용성이 회복되는 구조.</td>
             </tr>
-            <tr>
-              <td class="row-head">공인 연비 / 전비</td>
-              <td><strong>13.8 km/L</strong><div class="muted">AWD 기본 5인승 기준</div></td>
-              <td><strong>14.0 km/L</strong><div class="muted">AWD 기본 5인승 기준</div></td>
-              <td><strong>5.6 km/kWh</strong><div class="muted">1회 충전 400km</div></td>
-              <td><strong>5.6 km/kWh</strong><div class="muted">1회 충전 543km</div></td>
+            <tr data-group="ownership">
+              <th>연비 / 전비</th>
+              <td><strong>13.8 km/L</strong><br /><span class="muted">AWD 기본 5인승 기준</span></td>
+              <td class="cell-win"><span class="strength-label">HEV 연비 우세</span><strong>14.0 km/L</strong><br /><span class="muted">AWD 기본 5인승 기준</span></td>
+              <td><strong>5.6 km/kWh</strong><br /><span class="muted">1회 충전 400km</span></td>
+              <td class="cell-strong"><span class="strength-label blue">주행거리 우세</span><strong>5.6 km/kWh</strong><br /><span class="muted">1회 충전 543km</span></td>
             </tr>
-            <tr>
-              <td class="row-head">보증</td>
-              <td>일반 3년/6만km · 동력 5년/10만km · 하이브리드 주요부품 10년/20만km</td>
-              <td>일반 3년/6만km · 동력 5년/10만km · 하이브리드 주요부품 10년/20만km</td>
+            <tr data-group="ownership">
+              <th>보증</th>
+              <td class="cell-strong"><span class="strength-label blue">HEV 부품 보증</span>일반 3년/6만km · 동력 5년/10만km · 하이브리드 주요부품 10년/20만km</td>
+              <td class="cell-strong"><span class="strength-label blue">HEV 부품 보증</span>일반 3년/6만km · 동력 5년/10만km · 하이브리드 주요부품 10년/20만km</td>
               <td>기본차량 4년/8만km fallback · 배터리/구동계 8년/16만km 유통 기준</td>
-              <td>기본차량 4년/8만km fallback · 배터리/구동계 8년/19.2만km 유통 기준</td>
+              <td class="cell-strong"><span class="strength-label blue">배터리 거리 우세</span>기본차량 4년/8만km fallback · 배터리/구동계 8년/19.2만km 유통 기준</td>
             </tr>
-            <tr>
-              <td class="row-head">용인 기준 보조금</td>
+            <tr data-group="cost">
+              <th>용인 기준 보조금</th>
               <td>해당 없음</td>
               <td>해당 없음</td>
-              <td>국고 188만 원 · 100% 가격구간 · 용인 지방비는 차종별 재확인</td>
-              <td>국고 210만 원 수준 · 50% 가격구간 · 용인 지방비는 차종별 재확인</td>
+              <td class="cell-win"><span class="strength-label">100% 가격구간</span>국고 188만 원 · 100% 가격구간 · 용인 지방비는 차종별 재확인</td>
+              <td class="cell-caution"><span class="strength-label amber">50% 가격구간</span>국고 210만 원 수준 · 50% 가격구간 · 용인 지방비는 차종별 재확인</td>
             </tr>
-            <tr>
-              <td class="row-head">보험 예상가<br /><span class="muted">30대 초중반 · 무사고 6년+ · 부부한정 · 마일리지 · TMAP 99 · 자녀특약</span></td>
-              <td><strong>연 55만~80만 원대</strong><div class="muted">국산 하이브리드 SUV 평균 대비 할인특약을 많이 반영한 범위</div></td>
-              <td><strong>연 60만~85만 원대</strong><div class="muted">상위 트림이지만 특약 조건이 좋아 하단값 진입 가능</div></td>
-              <td><strong>연 85만~120만 원대</strong><div class="muted">89만 원 안팎 사례가 가능한 조건으로 재조정</div></td>
-              <td><strong>연 100만~145만 원대</strong><div class="muted">Model Y L은 Long Range 계열 근사치로 RWD보다 약간 높게 반영</div></td>
+            <tr data-group="cost">
+              <th>보험 예상가</th>
+              <td class="cell-win"><span class="strength-label">보험 최저</span><strong>연 55만~80만 원대</strong><br /><span class="muted">할인특약을 많이 반영한 범위</span></td>
+              <td class="cell-strong"><span class="strength-label blue">국산 HEV 유리</span><strong>연 60만~85만 원대</strong><br /><span class="muted">상위 트림이지만 60만 원대 진입 가능</span></td>
+              <td><strong>연 85만~120만 원대</strong><br /><span class="muted">89만 원 안팎 사례가 가능한 조건으로 재조정</span></td>
+              <td><strong>연 100만~145만 원대</strong><br /><span class="muted">Long Range 계열 근사치로 RWD보다 높게 반영</span></td>
             </tr>
-            <tr>
-              <td class="row-head">한 줄 판단</td>
-              <td>하이브리드 패밀리카의 정석</td>
-              <td>쏘렌토보다 약간 비싸지만 실내 만족감이 강함</td>
-              <td>보조금·전비·충전 인프라가 강점, 보험은 비싼 편</td>
-              <td>3열 EV 수요가 뚜렷할 때만 값어치가 커짐</td>
+            <tr data-group="ownership">
+              <th>한 줄 판단</th>
+              <td class="cell-strong"><span class="strength-label blue">안정적 추천</span>하이브리드 패밀리카의 정석.</td>
+              <td class="cell-win"><span class="strength-label">가족 만족감 추천</span>쏘렌토보다 비싸지만 실내 만족감이 강함.</td>
+              <td class="cell-win"><span class="strength-label">가격/EV 추천</span>보조금, 전비, 충전 인프라가 강점. 보험은 비싼 편.</td>
+              <td class="cell-caution"><span class="strength-label amber">목적형 추천</span>3열 EV 수요가 뚜렷할 때 값어치가 커짐.</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
 
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <h2>이렇게 읽으면 빠릅니다</h2>
-          <p>가격 비교와 사용 목적을 바로 연결해서 볼 수 있게 요약했습니다.</p>
-        </div>
-      </div>
-      <div class="cards-2">
-        <article class="info-card">
-          <h3>하이브리드끼리만 보면</h3>
-          <div class="stack" style="margin-top:10px;">
-            <div><span class="badge blue">가격</span> <strong>쏘렌토 AWD 시그니처 4,795만 원</strong> vs <strong>싼타페 AWD 캘리그래피 5,127만 원</strong></div>
-            <div><span class="badge good">연비</span> 싼타페가 공식 복합연비에서 <strong>14.0</strong>으로 아주 조금 앞섭니다.</div>
-            <div><span class="badge warn">체감</span> 쏘렌토는 더 익숙하고 단정, 싼타페 캘리그래피는 실내 고급감·승차감·2열 공간감에서 더 강합니다.</div>
-            <div><span class="badge blue">3열/짐</span> 싼타페는 3열과 적재 활용 해석이 더 쉽고, 쏘렌토는 무난한 실용형에 가깝습니다.</div>
+      <div class="mobile-stack" aria-label="모바일 상세 비교">
+        <article class="mobile-compare-card">
+          <h3>쏘렌토 HEV AWD</h3>
+          <div class="mobile-rows">
+            <div class="mobile-row"><b>가격</b><span>4,795만 원</span></div>
+            <div class="mobile-row"><b>필수 옵션</b><span>6인승, 드라이브 와이즈, HUD/빌트인 캠 2: 332만 원</span></div>
+            <div class="mobile-row"><b>추천 옵션</b><span>컴포트, 스마트 커넥트, KRELL, 파노라마 선루프: 352만 원</span></div>
+            <div class="mobile-row"><b>좌석</b><span>5인승 기본, 6/7인승 선택</span></div>
+            <div class="mobile-row"><b>공간</b><span>무난하고 실용적인 패밀리 SUV 기준점</span></div>
+            <div class="mobile-row"><b>보험</b><span>연 55만~80만 원대</span></div>
+            <div class="mobile-row"><b>판단</b><span>총비용과 안정감을 함께 볼 때 가장 편한 후보</span></div>
           </div>
         </article>
-        <article class="info-card">
-          <h3>전기차까지 포함하면</h3>
-          <div class="stack" style="margin-top:10px;">
-            <div><span class="badge blue">초기비용</span> Model Y RWD는 보조금 전 기준 <strong>4,999만 원</strong>이라 하이브리드 상위 트림과 큰 차이가 아닙니다.</div>
-            <div><span class="badge warn">보험</span> 대신 테슬라는 보험료가 국산 중형 SUV보다 <strong>확실히 비싼 편</strong>입니다.</div>
-            <div><span class="badge good">체감</span> RWD는 미니멀·단단한 쪽, Y L은 2열과 편의사양이 더 좋은 대신 실차 체감 리뷰는 아직 적습니다.</div>
-            <div><span class="badge blue">공간</span> RWD는 5인승 적재 효율이 좋고, Y L은 6인승이 장점이지만 3열을 펼치면 짐 공간 타협이 필요합니다.</div>
+        <article class="mobile-compare-card">
+          <h3>싼타페 HEV AWD</h3>
+          <div class="mobile-rows">
+            <div class="mobile-row"><b>가격</b><span>5,127만 원</span></div>
+            <div class="mobile-row"><b>필수 옵션</b><span>6인승, 빌트인 캠 2/증강현실 내비: 149만 원</span></div>
+            <div class="mobile-row"><b>추천 옵션</b><span>듀얼 와이드 선루프, BOSE, 라이프스타일: 202만 원</span></div>
+            <div class="mobile-row"><b>좌석</b><span>5인승 기본, 6/7인승 선택</span></div>
+            <div class="mobile-row"><b>공간</b><span>2열 체감과 적재 활용이 더 좋게 읽힘</span></div>
+            <div class="mobile-row"><b>보험</b><span>연 60만~85만 원대</span></div>
+            <div class="mobile-row"><b>판단</b><span>가족 만족감과 실내 고급감에 추가 비용을 쓰는 선택</span></div>
           </div>
         </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <h2>체감 요소만 따로 보면</h2>
-          <p>가격표에는 잘 안 잡히는 부분이라, 국내 시승기와 공식 장비 차이를 같이 묶어 정리했습니다.</p>
-        </div>
-      </div>
-      <div class="cards-2">
-        <article class="info-card">
-          <h3>국산 하이브리드 SUV 비교</h3>
-          <ul class="mini-list">
-            <li><strong>실내 인테리어</strong>: 쏘렌토는 단정하고 무난한 고급감, 싼타페 캘리그래피는 신형 감성과 고급 옵션 체감이 더 강함</li>
-            <li><strong>승차감</strong>: 쏘렌토는 조금 더 단단·안정형, 싼타페는 더 편안하고 가족차 느낌이 강함</li>
-            <li><strong>2열 공간감</strong>: 싼타페가 더 넓고 여유롭다는 평가가 많고, 6인승 독립시트 체감도 큼</li>
-            <li><strong>3열 활용성</strong>: 둘 다 상시 성인용까진 아니지만, Santa Fe가 단거리 성인 수용 여유는 조금 더 낫다는 쪽이 많음</li>
-            <li><strong>적재성</strong>: Santa Fe는 박시한 후면과 폴딩 활용성이 강점, Sorento는 무난하고 탄탄한 실용형</li>
-          </ul>
-        </article>
-        <article class="info-card">
-          <h3>테슬라 2종 체감 비교</h3>
-          <ul class="mini-list">
-            <li><strong>Model Y RWD</strong>: 실내는 깔끔하지만 고급감은 평범, 승차감은 여전히 단단한 편</li>
-            <li><strong>Model Y L</strong>: 2열 캡틴시트와 롱휠베이스 덕분에 2열 체감은 확실히 우세</li>
-            <li><strong>주의</strong>: Y L은 국내 실차 심층 리뷰가 아직 적어서, 승차감 평가는 하드웨어 기반 추정이 일부 포함됨</li>
-            <li><strong>3열 활용성</strong>: RWD는 해당 없고, Y L은 “가끔 쓰는 실용 3열” 쪽 해석이 안전함</li>
-            <li><strong>적재성</strong>: RWD는 5인승 구조라 적재 효율이 좋고, Y L은 3열 사용 시 짐공간 손해를 감수해야 함</li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <div>
-          <h2>보험료 비교 메모</h2>
-          <p>이건 공식 정가가 아니라 공개 견적 사례와 비교 기사에서 묶은 예상 구간입니다.</p>
-        </div>
-      </div>
-      <div class="insurance-grid">
-        <article class="insurance-card">
-          <h3>쏘렌토 하이브리드</h3>
-          <div class="insurance-price">55만~80만 원대</div>
-          <p>부부한정, 마일리지, TMAP 99점, 자녀특약까지 모두 적용하면 하단값 진입이 충분히 가능합니다. 같은 30대 무사고라도 운전자 범위와 특약 적용 여부에 따라 크게 달라집니다.</p>
-        </article>
-        <article class="insurance-card">
-          <h3>싼타페 하이브리드</h3>
-          <div class="insurance-price">60만~85만 원대</div>
-          <p>캘리그래피는 차량가가 더 높지만, 부부한정·마일리지·TMAP 99점·자녀특약까지 모두 적용하면 60만 원대 진입도 가능하다고 보는 편이 현실적입니다.</p>
-        </article>
-        <article class="insurance-card">
+        <article class="mobile-compare-card">
           <h3>Model Y RWD</h3>
-          <div class="insurance-price">85만~120만 원대</div>
-          <p>부부한정, 마일리지, TMAP 99점, 자녀특약까지 모두 해당되면 89만 원 안팎 사례가 충분히 설명됩니다. 자차/대물 한도와 보험사별 기본요율에 따라 100만 원 초반대에서 흔히 갈립니다.</p>
+          <div class="mobile-rows">
+            <div class="mobile-row"><b>가격</b><span>4,811만 원, 국고 188만 원 반영</span></div>
+            <div class="mobile-row"><b>필수 옵션</b><span>무옵션 추천: 0원</span></div>
+            <div class="mobile-row"><b>추천 옵션</b><span>향상된 오토파일럿 452.2만 원, FSD 904.3만 원은 보류 권장</span></div>
+            <div class="mobile-row"><b>좌석</b><span>5인승</span></div>
+            <div class="mobile-row"><b>공간</b><span>5인승 적재 효율이 좋고 3열은 해당 없음</span></div>
+            <div class="mobile-row"><b>보험</b><span>연 85만~120만 원대</span></div>
+            <div class="mobile-row"><b>판단</b><span>충전 환경이 맞으면 가격과 전비가 강점</span></div>
+          </div>
         </article>
-        <article class="insurance-card">
+        <article class="mobile-compare-card">
           <h3>Model Y L</h3>
-          <div class="insurance-price">100만~145만 원대</div>
-          <p>Model Y L은 국내 직접 사례가 적어서 Long Range 계열을 기준으로 잡았습니다. 같은 특약 조건이라도 차량가와 부품가 영향으로 RWD보다는 조금 높게 보는 편이 안전합니다.</p>
+          <div class="mobile-rows">
+            <div class="mobile-row"><b>가격</b><span>6,789만 원, 국고 210만 원 수준 반영</span></div>
+            <div class="mobile-row"><b>필수 옵션</b><span>6인승과 롱레인지 AWD 기본, 무옵션 추천: 0원</span></div>
+            <div class="mobile-row"><b>추천 옵션</b><span>향상된 오토파일럿 452.2만 원, FSD 904.3만 원은 후순위</span></div>
+            <div class="mobile-row"><b>좌석</b><span>6인승, 2+2+2</span></div>
+            <div class="mobile-row"><b>공간</b><span>2열은 강하지만 3열 사용 시 짐 공간 타협 필요</span></div>
+            <div class="mobile-row"><b>보험</b><span>연 100만~145만 원대</span></div>
+            <div class="mobile-row"><b>판단</b><span>6인승 EV가 꼭 필요할 때만 강한 목적형 후보</span></div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
+    <section class="band" id="photos">
+      <div class="band-head">
         <div>
-          <h2>용인 기준 메모</h2>
-          <p>전기차는 지역 보조금과 접수 타이밍 차이가 커서, 아래 조건은 마지막에 다시 확인해야 합니다.</p>
+          <h2 class="band-title">사진 비교</h2>
+          <p class="band-copy">외관, 후면, 실내, 2열 구성을 같은 묶음으로 배치해 체감 차이를 빠르게 볼 수 있게 했습니다.</p>
         </div>
       </div>
-      <div class="cards-2">
-        <article class="info-card">
-          <h3>확인된 용인 조건</h3>
-          <ul class="mini-list">
-            <li>신청일 기준 <strong>90일 이상 연속 용인 거주</strong></li>
-            <li>2026 승용 EV 보조금 <strong>최대 928만 원/대</strong></li>
-            <li>상반기 조기 소진 후 <strong>추가 800대</strong></li>
-            <li><strong>2026-05-06 10:00</strong>부터 추가 접수 예정 공지</li>
-          </ul>
-        </article>
-        <article class="info-card">
-          <h3>주의할 점</h3>
-          <ul class="mini-list">
-            <li>Model Y RWD / Model Y L의 <strong>용인 지방비 확정액은 차종표 재확인</strong> 필요</li>
-            <li>테슬라는 가격이 자주 바뀌므로 <strong>보조금 구간도 계약 시점 재체크</strong> 필요</li>
-            <li>실제 지급 가능 여부는 <strong>ev.or.kr 잔여 물량</strong>과 접수 시점에 좌우됨</li>
-          </ul>
-        </article>
+
+      <div class="photo-tabs" role="tablist" aria-label="사진 비교 카테고리">
+        <button type="button" class="active" data-photo="exterior">외관</button>
+        <button type="button" data-photo="rear">후면</button>
+        <button type="button" data-photo="interior">실내</button>
+        <button type="button" data-photo="second">2열/좌석</button>
       </div>
 
-      <div class="footnote">
-        이 페이지는 <a class="link" href="./%EC%9E%90%EB%8F%99%EC%B0%A8_%EB%B9%84%EA%B5%90_%EC%A0%95%EB%A6%AC.md">자동차_비교_정리.md</a>를 바탕으로 다시 구성했습니다. <br />
-        하이브리드 가격/제원/보증은 <strong>기아/현대 공식 가격표·카탈로그</strong>를 우선 반영했고, Tesla는 한국 공식 링크 존재를 기준으로 하되 <strong>현재가·차체 치수·보증 일부는 한국 자동차 포털/신뢰 매체 fallback</strong>를 사용했습니다.
-        보험료는 고정가가 아니므로 <strong>만 30대 초중반·운전경력 6년 이상·무사고·부부한정·마일리지·TMAP 99점·자녀특약 적용</strong> 기준 공개 견적 사례와 기사 범위를 이용한 <strong>예상 구간</strong>입니다. 이 조건이면 Model Y RWD가 <strong>89만 원 안팎</strong>까지도 가능하다는 사례를 반영해 테슬라 범위를 다시 낮췄습니다.
-        <ul class="source-list">
-          <li>기아 쏘렌토 가격표 PDF / 카탈로그 PDF / 보증 안내</li>
-          <li>현대 싼타페 하이브리드 가격표 PDF / 카탈로그 PDF / 보증 안내</li>
-          <li>Tesla Korea Model Y / Warranty 페이지 및 한국 매체 비교자료</li>
-          <li>무공해차 통합누리집, 용인시 2026 전기자동차 보급사업 공고</li>
-          <li>쏘렌토·싼타페·Model Y 공개 보험 비교 기사 및 다이렉트 견적 사례</li>
-        </ul>
+      <div class="photo-panel active" id="photo-exterior">
+        <div class="photo-grid">
+          <article class="photo-card cover"><img src="./images/sorento-2026-front.jpg" alt="쏘렌토 하이브리드 전면 비교 이미지" /><div class="photo-card-body"><strong>쏘렌토 하이브리드 AWD</strong><span>2026 Kia 공식 미디어 이미지 · 전면 3/4</span></div></article>
+          <article class="photo-card cover"><img src="./images/santafe-2026-front.webp" alt="싼타페 하이브리드 전면 비교 이미지" /><div class="photo-card-body"><strong>싼타페 하이브리드 AWD</strong><span>2026 Hyundai 공식 이미지 · 전면 대표</span></div></article>
+          <article class="photo-card"><img src="./images/modely-rwd-2026-front.webp" alt="Model Y RWD 전면 비교 이미지" /><div class="photo-card-body"><strong>Model Y RWD</strong><span>2026 facelift 계열 이미지</span></div></article>
+          <article class="photo-card cover"><img src="./images/modely-l-front.jpg" alt="Model Y L 전면 비교 이미지" /><div class="photo-card-body"><strong>Model Y L</strong><span>Tesla 공식 계열 이미지 기준 대표 각도</span></div></article>
+        </div>
+      </div>
+
+      <div class="photo-panel" id="photo-rear">
+        <div class="photo-grid">
+          <article class="photo-card"><img src="./images/sorento-2026-rear-centered-carwale.jpg" alt="쏘렌토 하이브리드 정후면 비교 이미지" /><div class="photo-card-body"><strong>쏘렌토 하이브리드 AWD</strong><span>정후면 구도 · CarWale 갤러리 기준</span></div></article>
+          <article class="photo-card"><img src="./images/santafe-2026-rear-centered.jpg" alt="싼타페 하이브리드 정후면 비교 이미지" /><div class="photo-card-body"><strong>싼타페 하이브리드 AWD</strong><span>2026 Hyundai 공식 하이브리드 이미지 · 정후면</span></div></article>
+          <article class="photo-card"><img src="./images/modely-rwd-juniper-rear.jpg" alt="Model Y RWD 후면 비교 이미지" /><div class="photo-card-body"><strong>Model Y RWD</strong><span>Model Y Juniper 정후면</span></div></article>
+          <article class="photo-card"><img src="./images/modely-l-2026-rear.jpg" alt="Model Y L 후면 비교 이미지" /><div class="photo-card-body"><strong>Model Y L</strong><span>2026 Model Y L 갤러리 · 후면</span></div></article>
+        </div>
+      </div>
+
+      <div class="photo-panel" id="photo-interior">
+        <div class="photo-grid">
+          <article class="photo-card"><img src="./images/sorento-2026-dashboard-front.jpg" alt="쏘렌토 하이브리드 대시보드 이미지" /><div class="photo-card-body"><strong>쏘렌토 하이브리드 AWD</strong><span>대시보드와 1열 전면</span></div></article>
+          <article class="photo-card"><img src="./images/santafe-2026-interior-front.jpg" alt="싼타페 하이브리드 실내 전면 이미지" /><div class="photo-card-body"><strong>싼타페 하이브리드 AWD</strong><span>1열 인테리어</span></div></article>
+          <article class="photo-card"><img src="./images/modely-rwd-2026-cabin-front.jpg" alt="Model Y RWD 실내 전면 이미지" /><div class="photo-card-body"><strong>Model Y RWD</strong><span>1열과 대시보드</span></div></article>
+          <article class="photo-card"><img src="./images/modely-l-2026-cabin-lhd.png" alt="Model Y L 좌핸들 실내 전면 이미지" /><div class="photo-card-body"><strong>Model Y L</strong><span>좌핸들 1열과 대시보드</span></div></article>
+        </div>
+      </div>
+
+      <div class="photo-panel" id="photo-second">
+        <div class="photo-grid">
+          <article class="photo-card">
+            <div class="seat-stack">
+              <img src="./images/sorento-2026-second-row-5seat-naver-bench.jpg" alt="쏘렌토 5인승 2열 벤치 이미지" />
+              <img src="./images/sorento-2026-second-row-six-seat.jpg" alt="쏘렌토 6인승 캡틴시트 이미지" />
+            </div>
+            <div class="photo-card-body"><strong>쏘렌토 2열</strong><span>5인승 벤치와 6인승 캡틴시트 구성</span></div>
+          </article>
+          <article class="photo-card">
+            <div class="seat-stack">
+              <img src="./images/santafe-2026-second-row-5seat.jpg" alt="싼타페 5인승 2열 이미지" />
+              <img src="./images/santafe-2026-second-row-6seat.jpg" alt="싼타페 6인승 2열 이미지" />
+            </div>
+            <div class="photo-card-body"><strong>싼타페 2열</strong><span>5인승 벤치와 6인승 독립시트 구성</span></div>
+          </article>
+          <article class="photo-card"><img src="./images/modely-rwd-2026-second-row-seats.jpg" alt="Model Y RWD 2열 좌석 이미지" /><div class="photo-card-body"><strong>Model Y RWD 2열</strong><span>5인승 후석 구성</span></div></article>
+          <article class="photo-card"><img src="./images/modely-l-2026-second-row-captain.png" alt="Model Y L 2열 캡틴시트 이미지" /><div class="photo-card-body"><strong>Model Y L 2열</strong><span>6인승 캡틴시트 구성</span></div></article>
+        </div>
       </div>
     </section>
 
-    <div class="photo-modal" id="photo-modal" aria-hidden="true">
-      <div class="photo-overlay" id="photo-overlay"></div>
-      <div class="photo-dialog" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
-        <div class="photo-top">
-          <div>
-            <h2 id="photo-modal-title">사진 비교</h2>
-            <p>메인에는 숨기고, 팝업에서 같은 각도를 한눈에 비교할 수 있게 구성했습니다. 2026년형 기준 이미지를 우선 사용하고, Tesla는 공식 페이지 차단으로 확인 가능한 대체 출처를 함께 표기했습니다.</p>
-          </div>
-          <button class="btn-close" type="button" id="close-photo-modal">닫기</button>
-        </div>
-
-        <div class="viewer-tabs">
-          <button class="viewer-tab active" type="button" data-target="panel-exterior">외관 대표 비교</button>
-          <button class="viewer-tab" type="button" data-target="panel-rear">후면 비교</button>
-          <button class="viewer-tab" type="button" data-target="panel-interior">실내 전면 비교</button>
-          <button class="viewer-tab" type="button" data-target="panel-second-row">2열/좌석 구성 비교</button>
-        </div>
-
-        <div class="viewer-panel active" id="panel-exterior">
-          <div class="photo-grid">
-            <article class="photo-card">
-              <img src="./images/sorento-2026-front.jpg" alt="쏘렌토 하이브리드 전면 비교 이미지" />
-              <div class="photo-meta"><strong>쏘렌토 하이브리드 AWD</strong><span>2026 Kia 공식 미디어 이미지 · 전면 3/4</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/santafe-2026-front.webp" alt="싼타페 하이브리드 전면 비교 이미지" />
-              <div class="photo-meta"><strong>싼타페 하이브리드 AWD</strong><span>2026 Hyundai 공식 이미지 · 전면 대표</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-rwd-2026-front.webp" alt="Model Y RWD 전면 비교 이미지" />
-              <div class="photo-meta"><strong>Model Y RWD</strong><span>2026 facelift 계열 EVKX 이미지 · 공식 차단으로 대체 출처</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-l-front.jpg" alt="Model Y L 전면 비교 이미지" />
-              <div class="photo-meta"><strong>Model Y L</strong><span>Tesla 공식 계열 이미지 기준 대표 각도</span></div>
-            </article>
-          </div>
-        </div>
-
-        <div class="viewer-panel" id="panel-rear">
-          <div class="photo-grid">
-            <article class="photo-card">
-              <img src="./images/sorento-2026-rear-centered-carwale.jpg" alt="쏘렌토 하이브리드 정후면 비교 이미지" />
-              <div class="photo-meta"><strong>쏘렌토 하이브리드 AWD</strong><span>정후면 구도 · CarWale 갤러리 기준</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/santafe-2026-rear-centered.jpg" alt="싼타페 하이브리드 정후면 비교 이미지" />
-              <div class="photo-meta"><strong>싼타페 하이브리드 AWD</strong><span>2026 Hyundai 공식 하이브리드 이미지 · 정후면</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-rwd-juniper-rear.jpg" alt="Model Y RWD 주니퍼 후면 비교 이미지" />
-              <div class="photo-meta"><strong>Model Y RWD</strong><span>Model Y Juniper 정후면 · CarWale 최신 Model Y 갤러리 기준</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-l-2026-rear.jpg" alt="Model Y L 후면 비교 이미지" />
-              <div class="photo-meta"><strong>Model Y L</strong><span>2026 Autocar India Model Y L 갤러리 · 후면</span></div>
-            </article>
-          </div>
-        </div>
-
-        <div class="viewer-panel" id="panel-interior">
-          <div class="photo-grid">
-            <article class="photo-card">
-              <img src="./images/sorento-2026-dashboard-front.jpg" alt="쏘렌토 하이브리드 대시보드 전면 이미지" />
-              <div class="photo-meta"><strong>쏘렌토 하이브리드 AWD</strong><span>2026 Kia 공식 하이브리드 이미지 · 대시보드/1열 전면</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/santafe-2026-interior-front.jpg" alt="싼타페 하이브리드 실내 전면 이미지" />
-              <div class="photo-meta"><strong>싼타페 하이브리드 AWD</strong><span>2026 Hyundai 공식 하이브리드 이미지 · 1열 인테리어</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-rwd-2026-cabin-front.jpg" alt="Model Y RWD 주니퍼 실내 전면 이미지" />
-              <div class="photo-meta"><strong>Model Y RWD</strong><span>Model Y Juniper 1열/대시보드 · Car and Driver 갤러리 기준</span></div>
-            </article>
-            <article class="photo-card">
-              <img src="./images/modely-l-2026-cabin-lhd.png" alt="Model Y L 좌핸들 실내 전면 이미지" />
-              <div class="photo-meta"><strong>Model Y L</strong><span>Tesla China 공식 Model Y L 이미지 · 좌핸들 1열/대시보드</span></div>
-            </article>
-          </div>
-        </div>
-
-        <div class="viewer-panel" id="panel-second-row">
-          <p class="muted" style="margin-bottom:14px;line-height:1.7;">기본 비교는 5인승 2열을 우선합니다. 쏘렌토·싼타페처럼 6/7인승 선택지가 있는 차는 같은 차량 카드 안에 아래로 이어서 확인할 수 있게 나열했습니다.</p>
-          <div class="photo-grid">
-            <article class="photo-card">
-              <div class="seat-variant-list">
-                <div class="seat-variant-card primary">
-                  <img src="./images/sorento-2026-second-row-5seat-naver-bench.jpg" alt="쏘렌토 하이브리드 5인승 2열 벤치 비교 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">기본 기준 · 5인승</span><strong>쏘렌토 5인승 2열</strong><span>네이버 실차 후기 이미지 · 비파노라마 3인 벤치 2열</span></div>
-                </div>
-                <div class="seat-variant-card">
-                  <img src="./images/sorento-2026-second-row-six-seat.jpg" alt="쏘렌토 하이브리드 6인승 2열 캡틴시트 비교 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">추가 보기 · 6인승</span><strong>쏘렌토 6인승 캡틴시트</strong><span>2026 Sorento Hybrid 리뷰 이미지 · 일반 2열 사진</span></div>
-                </div>
-                <div class="seat-variant-card">
-                  <img src="./images/sorento-2026-seven-seat-third-row-access.webp" alt="쏘렌토 7인승 3열 접근 및 3열 좌석 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">추가 보기 · 7인승</span><strong>쏘렌토 7인승</strong><span>Kia 공식 AU 이미지 · 2열 폴딩/3열 접근 구성</span></div>
-                </div>
-              </div>
-            </article>
-            <article class="photo-card">
-              <div class="seat-variant-list">
-                <div class="seat-variant-card primary">
-                  <img src="./images/santafe-2026-second-row-5seat.jpg" alt="싼타페 하이브리드 5인승 2열 비교 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">기본 기준 · 5인승</span><strong>싼타페 5인승</strong><span>2026 Hyundai 공식 이미지 · 5인승 좌석 구성</span></div>
-                </div>
-                <div class="seat-variant-card">
-                  <img src="./images/santafe-2026-second-row-6seat.jpg" alt="싼타페 하이브리드 6인승 좌석 구성 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">추가 보기 · 6인승</span><strong>싼타페 6인승</strong><span>2026 Hyundai 공식 이미지 · 2열 독립시트 구성</span></div>
-                </div>
-                <div class="seat-variant-card">
-                  <img src="./images/santafe-2026-second-row-7seat-folding-third-row.jpg" alt="싼타페 하이브리드 7인승 3열 폴딩 좌석 구성 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">추가 보기 · 7인승</span><strong>싼타페 7인승</strong><span>2026 Hyundai 공식 이미지 · 2열 벤치와 3열 폴딩 구성</span></div>
-                </div>
-              </div>
-            </article>
-            <article class="photo-card">
-              <div class="seat-variant-list">
-                <div class="seat-variant-card primary">
-                  <img src="./images/modely-rwd-2026-second-row-seats.jpg" alt="Model Y RWD 5인승 2열 좌석 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">기본 기준 · 5인승</span><strong>Model Y RWD 2열</strong><span>CarWale 후석 이미지 · 트렁크 이미지 대체</span></div>
-                </div>
-              </div>
-            </article>
-            <article class="photo-card">
-              <div class="seat-variant-list">
-                <div class="seat-variant-card primary">
-                  <img src="./images/modely-l-2026-second-row-captain.png" alt="Model Y L 6인승 2열 캡틴시트 이미지" />
-                  <div class="photo-meta"><span class="seat-badge">전용 구성 · 6인승</span><strong>Model Y L 2열 캡틴시트</strong><span>Tesla China 공식 Model Y L 이미지 · 2열 독립시트</span></div>
-                </div>
-              </div>
-            </article>
-          </div>
+    <section class="band" id="notes">
+      <div class="band-head">
+        <div>
+          <h2 class="band-title">구매 전 체크 메모</h2>
+          <p class="band-copy">가격표에 덜 드러나는 변수를 따로 분리했습니다.</p>
         </div>
       </div>
-    </div>
-  </div>
+
+      <div class="note-grid">
+        <article class="note-card">
+          <h3>용인 전기차 보조금</h3>
+          <ul>
+            <li>신청일 기준 90일 이상 연속 용인 거주</li>
+            <li>2026 승용 EV 보조금 최대 928만 원/대</li>
+            <li>가격/초기 비용 표기의 전기차 금액은 국고보조금만 반영, 지방비는 별도</li>
+            <li>Model Y RWD와 Y L의 지방비 확정액은 차종표 재확인 필요</li>
+          </ul>
+        </article>
+        <article class="note-card">
+          <h3>보험료 전제</h3>
+          <p>만 30대 초중반, 운전경력 6년 이상, 무사고, 부부한정, 마일리지, TMAP 99점, 자녀특약 적용 기준의 예상 구간입니다.</p>
+        </article>
+        <article class="note-card">
+          <h3>확인 필요</h3>
+          <p>Tesla 가격과 보조금 구간은 계약 시점에 바뀔 수 있습니다. Model Y L은 국내 실차 심층 리뷰가 제한적이라 승차감 평가는 일부 추정이 포함됩니다.</p>
+        </article>
+      </div>
+
+      <p class="footer-note">
+        기존 `index.html`은 그대로 두고 만든 새 비교 화면입니다. 원문 데이터 출처 메모는 기존 페이지의 공식 가격표, 카탈로그, 보증 안내, 무공해차 통합누리집, 용인시 공고, 공개 보험 견적 사례 기준을 따릅니다.
+      </p>
+    </section>
+  </main>
+
   <script>
     (function () {
-      const modal = document.getElementById('photo-modal');
-      const openExterior = document.getElementById('open-photo-compare');
-      const openInterior = document.getElementById('open-photo-interior');
-      const closeBtn = document.getElementById('close-photo-modal');
-      const overlay = document.getElementById('photo-overlay');
-      const tabs = Array.from(document.querySelectorAll('.viewer-tab'));
-      const panels = Array.from(document.querySelectorAll('.viewer-panel'));
+      const priorityData = {
+        balance: {
+          label: '전체 균형 추천',
+          car: '쏘렌토 하이브리드 AWD',
+          text: '가격, 보험료, 공간, 검증된 패밀리카 감각이 가장 고르게 맞습니다. 첫 계약 후보를 하나로 좁혀야 하면 기준점으로 쓰기 좋습니다.',
+          tag: '균형형',
+          featured: ['sorento'],
+          scores: {
+            sorento: 93,
+            santafe: 89,
+            'modely-rwd': 84,
+            'modely-l': 70
+          }
+        },
+        family: {
+          label: '가족 승차감 추천',
+          car: '싼타페 하이브리드 AWD',
+          text: '2열 체감 공간, 승차감, 실내 편의장비가 가장 설득력 있습니다. 가족이 실제로 타는 시간이 길수록 장점이 분명해집니다.',
+          tag: '가족형',
+          featured: ['santafe'],
+          scores: {
+            sorento: 86,
+            santafe: 95,
+            'modely-rwd': 76,
+            'modely-l': 88
+          }
+        },
+        cost: {
+          label: '초기 비용 추천',
+          car: 'Model Y RWD',
+          text: '필수 옵션까지 포함하면 Model Y RWD가 약 4,811만 원으로 가장 낮습니다. 쏘렌토는 필수 옵션 포함 약 5,127만 원이라, 가격만 보면 RWD가 앞서고 보험과 지방비 불확실성까지 보면 쏘렌토가 보수적인 대안입니다.',
+          tag: '비용형',
+          featured: ['modely-rwd'],
+          scores: {
+            sorento: 89,
+            santafe: 84,
+            'modely-rwd': 96,
+            'modely-l': 58
+          }
+        },
+        insurance: {
+          label: '보험 부담 추천',
+          car: '쏘렌토 하이브리드 AWD',
+          text: '동일 특약 기준에서는 국산 하이브리드가 유리합니다. 싼타페도 큰 차이는 아니지만 쏘렌토 쪽 하단값이 더 낮습니다.',
+          tag: '보험 우세',
+          featured: ['sorento'],
+          scores: {
+            sorento: 96,
+            santafe: 91,
+            'modely-rwd': 72,
+            'modely-l': 58
+          }
+        },
+        ev: {
+          label: '전기차 생활 추천',
+          car: 'Model Y RWD',
+          text: '충전 환경이 이미 맞고 3열이 필요 없다면 RWD가 가장 합리적입니다. Y L은 6인승 목적이 분명할 때만 가격을 설명하기 쉽습니다.',
+          tag: 'EV 진입',
+          featured: ['modely-rwd'],
+          scores: {
+            sorento: 68,
+            santafe: 66,
+            'modely-rwd': 94,
+            'modely-l': 82
+          }
+        },
+        six: {
+          label: '6인승/3열 추천',
+          car: '싼타페 HEV 또는 Model Y L',
+          text: '3열을 가끔 쓰는 패밀리카면 싼타페, 반드시 전기차 6인승이어야 하면 Model Y L입니다. 성인 장거리 3열은 둘 다 보수적으로 봐야 합니다.',
+          tag: '공간 목적',
+          featured: ['santafe', 'modely-l'],
+          scores: {
+            sorento: 80,
+            santafe: 91,
+            'modely-rwd': 40,
+            'modely-l': 90
+          }
+        }
+      };
 
-      function openModal(targetId) {
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-        activateTab(targetId || 'panel-exterior');
-      }
+      const priorityButtons = Array.from(document.querySelectorAll('[data-priority]'));
+      const vehicleCards = Array.from(document.querySelectorAll('.vehicle-card'));
+      const scoreRows = Array.from(document.querySelectorAll('.score-row'));
+      const priorityLabel = document.getElementById('priorityLabel');
+      const priorityCar = document.getElementById('priorityCar');
+      const priorityText = document.getElementById('priorityText');
+      const priorityTag = document.getElementById('priorityTag');
 
-      function closeModal() {
-        modal.classList.remove('open');
-        modal.setAttribute('aria-hidden', 'true');
-      }
+      function renderPriority(key) {
+        const data = priorityData[key];
+        priorityLabel.textContent = data.label;
+        priorityCar.textContent = data.car;
+        priorityText.textContent = data.text;
+        priorityTag.textContent = data.tag;
 
-      function activateTab(targetId) {
-        tabs.forEach((tab) => {
-          tab.classList.toggle('active', tab.dataset.target === targetId);
+        priorityButtons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.priority === key);
         });
-        panels.forEach((panel) => {
-          panel.classList.toggle('active', panel.id === targetId);
+
+        vehicleCards.forEach((card) => {
+          card.classList.toggle('is-featured', data.featured.includes(card.dataset.car));
+        });
+
+        scoreRows.forEach((row) => {
+          const score = data.scores[row.dataset.car];
+          row.querySelector('.score-fill').style.setProperty('--score', `${score}%`);
+          row.querySelector('.score-value').textContent = score;
         });
       }
 
-      openExterior.addEventListener('click', () => openModal('panel-exterior'));
-      openInterior.addEventListener('click', () => openModal('panel-interior'));
-      closeBtn.addEventListener('click', closeModal);
-      overlay.addEventListener('click', closeModal);
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => activateTab(tab.dataset.target));
+      priorityButtons.forEach((button) => {
+        button.addEventListener('click', () => renderPriority(button.dataset.priority));
       });
-      window.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && modal.classList.contains('open')) closeModal();
+
+      const filterButtons = Array.from(document.querySelectorAll('[data-filter]'));
+      const detailRows = Array.from(document.querySelectorAll('#comparisonRows tr'));
+
+      function renderFilter(filter) {
+        filterButtons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.filter === filter);
+        });
+        detailRows.forEach((row) => {
+          row.hidden = filter !== 'all' && row.dataset.group !== filter;
+        });
+      }
+
+      filterButtons.forEach((button) => {
+        button.addEventListener('click', () => renderFilter(button.dataset.filter));
+      });
+
+      const photoButtons = Array.from(document.querySelectorAll('[data-photo]'));
+      const photoPanels = Array.from(document.querySelectorAll('.photo-panel'));
+
+      function renderPhoto(key) {
+        photoButtons.forEach((button) => {
+          button.classList.toggle('active', button.dataset.photo === key);
+        });
+        photoPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `photo-${key}`);
+        });
+      }
+
+      photoButtons.forEach((button) => {
+        button.addEventListener('click', () => renderPhoto(button.dataset.photo));
       });
     }());
   </script>
